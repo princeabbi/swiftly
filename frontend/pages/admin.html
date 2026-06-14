@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Admin — Swiftly</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="../index.html" class="brand"><span class="brand-mark">↗</span> Swiftly</a>
+    <nav class="side-nav">
+      <a href="admin.html" class="active">📊 Overview</a>
+      <a href="#users" onclick="show('users')">👥 Users</a>
+      <a href="#drivers" onclick="show('drivers')">🚗 Drivers</a>
+      <a href="#rides" onclick="show('rides')">🧾 Rides</a>
+      <a href="#coupons" onclick="show('coupons')">🎟 Coupons</a>
+      <a href="#" onclick="Auth.clear();location.href='../index.html'">↩ Sign out</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="page-head"><h1>Admin overview</h1></div>
+    <div class="stat-grid" id="stats"></div>
+
+    <div id="tab-users" class="tab">
+      <h2 style="font-size:20px;margin-bottom:16px">Users</h2>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody id="usersBody"></tbody></table></div>
+    </div>
+    <div id="tab-drivers" class="tab" hidden>
+      <h2 style="font-size:20px;margin-bottom:16px">Drivers</h2>
+      <div class="table-wrap"><table><thead><tr><th>Driver ID</th><th>CNIC</th><th>License</th><th>Approval</th><th>Online</th><th></th></tr></thead><tbody id="driversBody"></tbody></table></div>
+    </div>
+    <div id="tab-rides" class="tab" hidden>
+      <h2 style="font-size:20px;margin-bottom:16px">All rides</h2>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Fare</th><th>Payment</th><th>Status</th></tr></thead><tbody id="ridesBody"></tbody></table></div>
+    </div>
+    <div id="tab-coupons" class="tab" hidden>
+      <h2 style="font-size:20px;margin-bottom:16px">Coupons</h2>
+      <form id="couponForm" class="row" style="margin-bottom:20px">
+        <input class="input" name="code" placeholder="CODE" required style="width:140px">
+        <select class="input" name="type" style="width:140px"><option value="percent">Percent %</option><option value="flat">Flat $</option></select>
+        <input class="input" name="value" placeholder="Value" type="number" required style="width:100px">
+        <input class="input" name="maxDiscount" placeholder="Max $" type="number" style="width:100px">
+        <input class="input" name="days" placeholder="Valid days" type="number" value="30" style="width:120px">
+        <button class="btn btn-primary">Create</button>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Expires</th></tr></thead><tbody id="couponBody"></tbody></table></div>
+    </div>
+  </main>
+</div>
+<script src="../js/api.js"></script>
+<script>
+Auth.guard(['admin']);
+
+async function loadStats() {
+  const s = await api('/admin/stats');
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card"><div class="lbl">Total users</div><div class="num">${s.users}</div></div>
+    <div class="stat-card"><div class="lbl">Drivers</div><div class="num">${s.drivers}</div></div>
+    <div class="stat-card"><div class="lbl">Active drivers</div><div class="num">${s.activeDrivers}</div></div>
+    <div class="stat-card"><div class="lbl">Ongoing rides</div><div class="num">${s.ongoing}</div></div>
+    <div class="stat-card"><div class="lbl">Completed</div><div class="num">${s.completed}</div></div>
+    <div class="stat-card"><div class="lbl">Revenue</div><div class="num">${fmt.money(s.revenue)}</div></div>`;
+}
+async function loadUsers() {
+  const u = await api('/admin/users');
+  document.getElementById('usersBody').innerHTML = u.users.map(x => {
+    const id = x._id.$oid || x._id;
+    return `<tr><td>${x.name}</td><td>${x.email}</td><td><span class="badge badge-muted">${x.role}</span></td>
+      <td><span class="badge badge-${x.status==='active'?'success':'danger'}">${x.status}</span></td>
+      <td><button class="btn btn-ghost btn-sm" onclick="block('${id}','${x.status}')">${x.status==='active'?'Block':'Unblock'}</button>
+        <button class="btn btn-danger btn-sm" onclick="del('${id}')">Delete</button></td></tr>`;
+  }).join('');
+}
+async function loadDrivers() {
+  const d = await api('/admin/drivers');
+  document.getElementById('driversBody').innerHTML = d.drivers.map(x => {
+    const id = x._id.$oid || x._id;
+    return `<tr><td>${id.slice(-6)}</td><td>${x.cnic}</td><td>${x.licenseNo}</td>
+      <td><span class="badge badge-${x.approval==='approved'?'success':x.approval==='rejected'?'danger':'warn'}">${x.approval}</span></td>
+      <td>${x.online?'🟢 Online':'⚫ Offline'}</td>
+      <td>${x.approval!=='approved'?`<button class="btn btn-primary btn-sm" onclick="approve('${id}')">Approve</button>`:''}
+          ${x.approval!=='rejected'?`<button class="btn btn-ghost btn-sm" onclick="rejectD('${id}')">Reject</button>`:''}</td></tr>`;
+  }).join('');
+}
+async function loadRides() {
+  const r = await api('/admin/rides');
+  document.getElementById('ridesBody').innerHTML = r.rides.map(x => `
+    <tr><td>${fmt.date(x.createdAt)}</td><td><span class="badge badge-muted">${x.rideType}</span></td>
+    <td><strong>${fmt.money(x.fare)}</strong></td><td>${x.paymentMethod}</td>
+    <td><span class="badge badge-${x.status==='completed'?'success':x.status==='cancelled'?'danger':'warn'}">${x.status}</span></td></tr>`).join('');
+}
+async function loadCoupons() {
+  const c = await api('/admin/coupons');
+  document.getElementById('couponBody').innerHTML = c.coupons.map(x => `
+    <tr><td><strong>${x.code}</strong></td><td>${x.type}</td>
+    <td>${x.type==='percent'?x.value+'%':fmt.money(x.value)}</td>
+    <td>${fmt.date(x.expiresAt)}</td></tr>`).join('');
+}
+
+async function block(id, status) {
+  await api(`/admin/users/${id}/${status==='active'?'block':'unblock'}`, { method: 'POST' });
+  toast('Updated', 'success'); loadUsers();
+}
+async function del(id) { if (!confirm('Delete user?')) return; await api(`/admin/users/${id}`, { method: 'DELETE' }); toast('Deleted', 'success'); loadUsers(); }
+async function approve(id) { await api(`/admin/drivers/${id}/approve`, { method: 'POST' }); loadDrivers(); }
+async function rejectD(id) { await api(`/admin/drivers/${id}/reject`, { method: 'POST' }); loadDrivers(); }
+
+document.getElementById('couponForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  await api('/admin/coupons', { method: 'POST', body: data });
+  toast('Coupon created', 'success'); loadCoupons(); e.target.reset();
+});
+
+function show(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.hidden = true);
+  document.getElementById('tab-' + tab).hidden = false;
+  if (tab==='users') loadUsers();
+  if (tab==='drivers') loadDrivers();
+  if (tab==='rides') loadRides();
+  if (tab==='coupons') loadCoupons();
+}
+
+loadStats(); loadUsers();
+</script>
+</body>
+</html>

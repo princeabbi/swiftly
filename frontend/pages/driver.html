@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Driver — Swiftly</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="../index.html" class="brand"><span class="brand-mark">↗</span> Swiftly</a>
+    <nav class="side-nav">
+      <a href="driver.html" class="active">📊 Dashboard</a>
+      <a href="wallet.html">💰 Earnings</a>
+      <a href="#" onclick="Auth.clear();location.href='../index.html'">↩ Sign out</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="page-head">
+      <div><h1>Driver dashboard</h1><p class="muted" id="status">Status: <strong>—</strong></p></div>
+      <button id="toggleBtn" class="btn btn-primary">Go online</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="lbl">Today</div><div class="num" id="eToday">$0</div></div>
+      <div class="stat-card"><div class="lbl">This week</div><div class="num" id="eWeek">$0</div></div>
+      <div class="stat-card"><div class="lbl">This month</div><div class="num" id="eMonth">$0</div></div>
+      <div class="stat-card"><div class="lbl">Total rides</div><div class="num" id="eRides">0</div></div>
+    </div>
+    <h2 style="font-size:20px;margin-bottom:16px">Incoming requests</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pickup</th><th>Drop-off</th><th>Type</th><th>Fare</th><th>Distance</th><th></th></tr></thead>
+        <tbody id="reqBody"><tr><td colspan="6" class="center muted" style="padding:32px">No requests yet.</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script src="../js/api.js"></script>
+<script>
+Auth.guard(['driver']);
+let online = false;
+
+async function loadEarnings() {
+  try {
+    const e = await api('/driver/earnings');
+    eToday.textContent = fmt.money(e.today); eWeek.textContent = fmt.money(e.week);
+    eMonth.textContent = fmt.money(e.month); eRides.textContent = e.rides;
+  } catch {}
+}
+async function loadRequests() {
+  if (!online) return;
+  try {
+    const r = await api('/driver/requests');
+    const body = document.getElementById('reqBody');
+    if (!r.requests.length) { body.innerHTML = '<tr><td colspan="6" class="center muted" style="padding:32px">Waiting for new requests…</td></tr>'; return; }
+    body.innerHTML = r.requests.map(req => {
+      const id = req._id.$oid || req._id;
+      return `<tr>
+        <td><strong>${req.pickup.address}</strong></td>
+        <td>${req.dropoff.address}</td>
+        <td><span class="badge badge-muted">${req.rideType}</span></td>
+        <td><strong>${fmt.money(req.fare)}</strong></td>
+        <td>${req.distanceKm} km</td>
+        <td>
+          <button class="btn btn-primary btn-sm" onclick="accept('${id}')">Accept</button>
+          <button class="btn btn-ghost btn-sm" onclick="reject('${id}')">Skip</button>
+        </td></tr>`;
+    }).join('');
+  } catch (e) {}
+}
+async function accept(id) {
+  try { await api(`/driver/accept/${id}`, { method: 'POST' }); toast('Ride accepted!', 'success');
+    setTimeout(async () => { await api(`/driver/complete/${id}`, { method: 'POST' }); toast('Ride completed!', 'success'); loadEarnings(); loadRequests(); }, 1500); }
+  catch (e) { toast(e.message, 'error'); }
+}
+async function reject(id) { try { await api(`/driver/reject/${id}`, { method: 'POST' }); loadRequests(); } catch {} }
+
+document.getElementById('toggleBtn').addEventListener('click', async () => {
+  try {
+    if (online) { await api('/driver/offline', { method: 'POST' }); online = false; toggleBtn.textContent = 'Go online'; toggleBtn.className='btn btn-primary'; status.innerHTML = 'Status: <strong>Offline</strong>'; }
+    else { await api('/driver/online', { method: 'POST' }); online = true; toggleBtn.textContent = 'Go offline'; toggleBtn.className='btn btn-ghost'; status.innerHTML = 'Status: <strong style="color:var(--success)">Online · accepting rides</strong>'; loadRequests(); }
+  } catch (e) { toast(e.message, 'error'); }
+});
+
+loadEarnings();
+setInterval(loadRequests, 4000);
+</script>
+</body>
+</html>

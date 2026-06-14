@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Dashboard — Swiftly</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="../index.html" class="brand"><span class="brand-mark">↗</span> Swiftly</a>
+    <nav class="side-nav">
+      <a href="dashboard.html" class="active">🏠 Home</a>
+      <a href="booking.html">🚗 Book a ride</a>
+      <a href="rides.html">📋 Ride history</a>
+      <a href="wallet.html">💳 Wallet</a>
+      <a href="#" onclick="Auth.clear();location.href='../index.html'">↩ Sign out</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="page-head">
+      <div><h1>Welcome back, <span id="userName">Rider</span> 👋</h1><p class="muted">Where would you like to go today?</p></div>
+      <a href="booking.html" class="btn btn-primary">Book a ride →</a>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="lbl">Total rides</div><div class="num" id="totalRides">—</div></div>
+      <div class="stat-card"><div class="lbl">Wallet balance</div><div class="num" id="walletBal">—</div></div>
+      <div class="stat-card"><div class="lbl">Avg rating given</div><div class="num">★ 4.8</div></div>
+      <div class="stat-card"><div class="lbl">Money saved</div><div class="num">$42</div></div>
+    </div>
+    <h2 style="font-size:20px;margin-bottom:16px">Recent rides</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>From → To</th><th>Type</th><th>Fare</th><th>Status</th></tr></thead>
+        <tbody id="ridesBody"><tr><td colspan="5" class="center muted" style="padding:32px">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script src="../js/api.js"></script>
+<script>
+Auth.guard(['user']);
+const u = Auth.user(); document.getElementById('userName').textContent = u?.name?.split(' ')[0] || 'Rider';
+
+(async () => {
+  try {
+    const w = await api('/wallet');
+    document.getElementById('walletBal').textContent = fmt.money(w.wallet.balance);
+  } catch (e) {}
+  try {
+    const r = await api('/rides/my');
+    document.getElementById('totalRides').textContent = r.rides.length;
+    const body = document.getElementById('ridesBody');
+    if (!r.rides.length) { body.innerHTML = '<tr><td colspan="5" class="center muted" style="padding:32px">No rides yet. Book your first!</td></tr>'; return; }
+    body.innerHTML = r.rides.slice(0,8).map(ride => `
+      <tr>
+        <td>${fmt.date(ride.createdAt)}</td>
+        <td><strong>${ride.pickup.address || '—'}</strong><br><span class="muted">→ ${ride.dropoff.address || '—'}</span></td>
+        <td><span class="badge badge-muted">${ride.rideType}</span></td>
+        <td><strong>${fmt.money(ride.fare)}</strong></td>
+        <td><span class="badge badge-${statusClass(ride.status)}">${ride.status}</span></td>
+      </tr>`).join('');
+  } catch (e) { toast(e.message, 'error'); }
+})();
+function statusClass(s){return s==='completed'?'success':s==='cancelled'?'danger':'warn';}
+</script>
+</body>
+</html>

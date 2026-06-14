@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Ride history — Swiftly</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="../index.html" class="brand"><span class="brand-mark">↗</span> Swiftly</a>
+    <nav class="side-nav">
+      <a href="dashboard.html">🏠 Home</a>
+      <a href="booking.html">🚗 Book a ride</a>
+      <a href="rides.html" class="active">📋 Ride history</a>
+      <a href="wallet.html">💳 Wallet</a>
+      <a href="#" onclick="Auth.clear();location.href='../index.html'">↩ Sign out</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="page-head"><h1>Ride history</h1></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>From → To</th><th>Type</th><th>Fare</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+        <tbody id="ridesBody"><tr><td colspan="7" class="center muted" style="padding:32px">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script src="../js/api.js"></script>
+<script>
+Auth.guard(['user']);
+(async () => {
+  try {
+    const r = await api('/rides/my');
+    const body = document.getElementById('ridesBody');
+    if (!r.rides.length) { body.innerHTML = '<tr><td colspan="7" class="center muted" style="padding:32px">No rides yet.</td></tr>'; return; }
+    body.innerHTML = r.rides.map(ride => {
+      const id = ride._id?.$oid || ride._id;
+      return `<tr>
+        <td>${fmt.date(ride.createdAt)}</td>
+        <td><strong>${ride.pickup.address}</strong><br><span class="muted">→ ${ride.dropoff.address}</span></td>
+        <td><span class="badge badge-muted">${ride.rideType}</span></td>
+        <td><strong>${fmt.money(ride.fare)}</strong></td>
+        <td>${ride.paymentMethod}</td>
+        <td><span class="badge badge-${statusClass(ride.status)}">${ride.status}</span></td>
+        <td>${actionBtns(ride, id)}</td>
+      </tr>`;
+    }).join('');
+  } catch (e) { toast(e.message, 'error'); }
+})();
+function statusClass(s){return s==='completed'?'success':s==='cancelled'?'danger':'warn';}
+function actionBtns(r, id) {
+  if (['requested','accepted'].includes(r.status))
+    return `<button class="btn btn-ghost btn-sm" onclick="cancel('${id}')">Cancel</button>`;
+  if (r.status === 'completed')
+    return `<button class="btn btn-ghost btn-sm" onclick="rate('${id}')">Rate</button>`;
+  return '';
+}
+async function cancel(id) {
+  if (!confirm('Cancel this ride?')) return;
+  try { await api(`/rides/${id}/cancel`, { method: 'POST' }); toast('Cancelled', 'success'); setTimeout(()=>location.reload(),500); }
+  catch (e) { toast(e.message, 'error'); }
+}
+async function rate(id) {
+  const r = prompt('Rate the ride (1–5):');
+  if (!r) return;
+  try { await api(`/rides/${id}/rate`, { method: 'POST', body: { rating: +r, comment: '' } }); toast('Thanks!', 'success'); }
+  catch (e) { toast(e.message, 'error'); }
+}
+</script>
+</body>
+</html>

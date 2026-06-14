@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Book a ride — Swiftly</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="../index.html" class="brand"><span class="brand-mark">↗</span> Swiftly</a>
+    <nav class="side-nav">
+      <a href="dashboard.html">🏠 Home</a>
+      <a href="booking.html" class="active">🚗 Book a ride</a>
+      <a href="rides.html">📋 Ride history</a>
+      <a href="wallet.html">💳 Wallet</a>
+      <a href="#" onclick="Auth.clear();location.href='../index.html'">↩ Sign out</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="page-head"><h1>Book a ride</h1></div>
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px" id="bookGrid">
+      <div class="book-card" style="padding:0">
+        <div class="book-body">
+          <div class="field"><span class="field-dot green">●</span><div class="field-info"><div class="lbl">Pickup</div><input id="pickup" value="Downtown Plaza, City Center"></div></div>
+          <div class="field"><span class="field-dot">●</span><div class="field-info"><div class="lbl">Drop-off</div><input id="dropoff" placeholder="Where to?"></div></div>
+
+          <div class="ride-grid" id="rideTypes">
+            <button class="ride-opt active" data-t="bike"><div class="ico">🚲</div><div class="nm">Bike</div><div class="meta">2 min</div></button>
+            <button class="ride-opt" data-t="go"><div class="ico">🚗</div><div class="nm">Go</div><div class="meta">3 min</div></button>
+            <button class="ride-opt" data-t="shared"><div class="ico">👥</div><div class="nm">Shared</div><div class="meta">5 min</div></button>
+            <button class="ride-opt" data-t="premium"><div class="ico">👑</div><div class="nm">Premium</div><div class="meta">4 min</div></button>
+            <button class="ride-opt" data-t="suv"><div class="ico">🚙</div><div class="nm">SUV</div><div class="meta">6 min</div></button>
+            <button class="ride-opt" data-t="parcel"><div class="ico">📦</div><div class="nm">Parcel</div><div class="meta">4 min</div></button>
+          </div>
+
+          <div class="form-group" style="margin-top:8px"><label>Payment method</label>
+            <select id="payment" class="input">
+              <option value="cash">💵 Cash</option>
+              <option value="wallet">💳 Wallet</option>
+              <option value="card">💳 Card (Stripe)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Coupon (optional)</label><input id="coupon" class="input" placeholder="WELCOME10"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:18px">Fare summary</h3>
+        <div id="summary">
+          <div class="row" style="justify-content:space-between"><span class="muted">Distance</span><strong id="sDist">—</strong></div>
+          <div class="row mt-1" style="justify-content:space-between"><span class="muted">Duration</span><strong id="sDur">—</strong></div>
+          <div class="row mt-1" style="justify-content:space-between"><span class="muted">Subtotal</span><strong id="sSub">—</strong></div>
+          <div class="row mt-1" style="justify-content:space-between"><span class="muted">Discount</span><strong id="sDisc" style="color:var(--success)">—</strong></div>
+          <hr style="margin:16px 0;border:0;border-top:1px solid var(--border)">
+          <div class="row" style="justify-content:space-between;font-size:20px"><strong>Total</strong><strong id="sTotal" class="gradient-text" style="font-family:var(--font-display)">$0.00</strong></div>
+        </div>
+        <button id="estBtn" class="btn btn-ghost btn-block mt-4">Get estimate</button>
+        <button id="bookBtn" class="btn btn-primary btn-block mt-2" disabled>Confirm booking →</button>
+        <p class="muted center mt-2" style="font-size:12px">Driver will be matched in ~30 seconds.</p>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../js/api.js"></script>
+<script>
+Auth.guard(['user']);
+
+let rideType = 'bike';
+document.querySelectorAll('#rideTypes .ride-opt').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#rideTypes .ride-opt').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    rideType = b.dataset.t;
+  });
+});
+
+function buildPayload() {
+  // Mock geocoding: random nearby coords
+  const base = { lat: 40.7128, lng: -74.0060 };
+  return {
+    rideType,
+    pickup:  { address: pickup.value, lat: base.lat, lng: base.lng },
+    dropoff: { address: dropoff.value, lat: base.lat + (Math.random()-.5)*.05, lng: base.lng + (Math.random()-.5)*.05 },
+    couponCode: coupon.value || null,
+    paymentMethod: payment.value,
+  };
+}
+
+estBtn.addEventListener('click', async () => {
+  if (!dropoff.value) return toast('Enter a drop-off', 'error');
+  try {
+    const e = await api('/rides/estimate', { method: 'POST', body: buildPayload() });
+    sDist.textContent = e.distanceKm + ' km';
+    sDur.textContent = e.durationMin + ' min';
+    sSub.textContent = fmt.money(e.fare + e.discount);
+    sDisc.textContent = '-' + fmt.money(e.discount);
+    sTotal.textContent = fmt.money(e.fare);
+    bookBtn.disabled = false;
+  } catch (err) { toast(err.message, 'error'); }
+});
+
+bookBtn.addEventListener('click', async () => {
+  try {
+    const r = await api('/rides/book', { method: 'POST', body: buildPayload() });
+    toast('Ride requested! Finding driver…', 'success');
+    setTimeout(() => location.href = 'rides.html', 800);
+  } catch (err) { toast(err.message, 'error'); }
+});
+</script>
+</body>
+</html>

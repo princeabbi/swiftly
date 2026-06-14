@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Create account — Swiftly</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <a href="../index.html" class="brand" style="margin-bottom:24px"><span class="brand-mark">↗</span> Swiftly</a>
+    <h1>Create your account</h1>
+    <p class="sub">Start booking rides in under a minute.</p>
+    <form id="regForm">
+      <div class="form-group"><label>Full name</label><input name="name" class="input" required></div>
+      <div class="form-group"><label>Email</label><input type="email" name="email" class="input" required></div>
+      <div class="form-group"><label>Phone</label><input name="phone" class="input" required placeholder="+1..."></div>
+      <div class="form-group"><label>Password</label><input type="password" name="password" class="input" required minlength="6"></div>
+      <div class="form-group"><label>I'm a</label>
+        <select name="role" class="input" id="role">
+          <option value="user">Passenger</option>
+          <option value="driver">Driver</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-block mt-2">Create account →</button>
+    </form>
+    <p class="auth-foot">Already have an account? <a href="login.html">Sign in</a></p>
+  </div>
+</div>
+<script src="../js/api.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+if (params.get('role') === 'driver') document.getElementById('role').value = 'driver';
+
+document.getElementById('regForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  try {
+    const res = await api('/auth/register', { method: 'POST', body: data });
+    Auth.set(res.token, res.user);
+    toast('Account created!', 'success');
+    setTimeout(() => location.href = res.user.role === 'driver' ? 'driver.html' : 'dashboard.html', 400);
+  } catch (err) { toast(err.message, 'error'); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Swiftly — Premium rides, on demand</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bikes, cars, premium and intercity rides in seconds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="/" class="brand">
+      <span class="brand-mark">↗</span> Swiftly
+    </a>
+    <nav class="nav">
+      <a href="#rides">Rides</a>
+      <a href="#why">Why us</a>
+      <a href="#how">How it works</a>
+      <a href="pages/register.html?role=driver">Drive with us</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌓</button>
+      <a href="pages/login.html" class="btn btn-ghost btn-sm hide-sm">Sign in</a>
+      <a href="pages/register.html" class="btn btn-dark btn-sm">Get started</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">New · 24 cities served</span>
+      <h1>Your city,<br><span class="gradient-text">moved smarter.</span></h1>
+      <p>Book bikes, cars, premium rides or parcels in seconds. Upfront pricing, vetted drivers, and the comfort you actually deserve.</p>
+      <div class="hero-cta">
+        <a href="pages/booking.html" class="btn btn-primary">Book a ride →</a>
+        <a href="pages/register.html?role=driver" class="btn btn-ghost">Become a driver</a>
+      </div>
+      <div class="stats">
+        <div><div class="stat-num">2M+</div><div class="stat-lbl">Happy riders</div></div>
+        <div class="stat-sep"></div>
+        <div><div class="stat-num">120k</div><div class="stat-lbl">Drivers</div></div>
+        <div class="stat-sep"></div>
+        <div><div class="stat-num">4.9★</div><div class="stat-lbl">Avg. rating</div></div>
+      </div>
+    </div>
+    <div class="book-card">
+      <div class="book-img">
+        <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1200&q=80" alt="Premium black sedan at night">
+        <div class="live-chip"><span class="dot-live"></span> 42 drivers nearby</div>
+      </div>
+      <div class="book-body">
+        <div class="field">
+          <span class="field-dot green">●</span>
+          <div class="field-info"><div class="lbl">Pickup</div><input value="Current location" readonly></div>
+        </div>
+        <div class="field">
+          <span class="field-dot">●</span>
+          <div class="field-info"><div class="lbl">Drop-off</div><input placeholder="Where to?"></div>
+        </div>
+        <div class="ride-grid">
+          <button class="ride-opt active"><div class="ico">🚲</div><div class="nm">Bike</div><div class="meta">2 min · $2</div></button>
+          <button class="ride-opt"><div class="ico">🚗</div><div class="nm">Go</div><div class="meta">3 min · $6</div></button>
+          <button class="ride-opt"><div class="ico">👑</div><div class="nm">Premium</div><div class="meta">4 min · $12</div></button>
+        </div>
+        <a href="pages/booking.html" class="btn btn-dark btn-block mt-1">Confirm ride →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="rides">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Choose your ride</span>
+      <h2>A ride for every moment.</h2>
+      <p>From a quick bike across town to an intercity SUV — pick the comfort that fits.</p>
+    </div>
+    <div class="cards-grid">
+      <div class="card"><div class="card-ico">🚲</div><span class="card-tag">Fastest</span><h3>Bike</h3><p>Beat the traffic on a two-wheeler.</p><div class="card-foot"><div class="card-price"><div class="lbl">from</div><div class="num">$2</div></div><div class="card-eta">⏱ 2 min</div></div></div>
+      <div class="card active"><div class="card-ico">🚗</div><span class="card-tag">Popular</span><h3>Go</h3><p>Affordable everyday rides.</p><div class="card-foot"><div class="card-price"><div class="lbl">from</div><div class="num">$6</div></div><div class="card-eta">⏱ 3 min</div></div></div>
+      <div class="card"><div class="card-ico">👥</div><h3>Shared</h3><p>Split the fare with co-riders.</p><div class="card-foot"><div class="card-price"><div class="lbl">from</div><div class="num">$4</div></div><div class="card-eta">⏱ 5 min</div></div></div>
+      <div class="card"><div class="card-ico">👑</div><span class="card-tag">Luxury</span><h3>Premium</h3><p>Top-rated drivers, top-tier cars.</p><div class="card-foot"><div class="card-price"><div class="lbl">from</div><div class="num">$12</div></div><div class="card-eta">⏱ 4 min</div></div></div>
+      <div class="card"><div class="card-ico">🚙</div><h3>SUV</h3><p>Up to 6 seats, lots of space.</p><div class="card-foot"><div class="card-price"><div class="lbl">from</div><div class="num">$15</div></div><div class="card-eta">⏱ 6 min</div></div></div>
+      <div class="card"><div class="card-ico">📦</div><h3>Parcel</h3><p>Send anything, anywhere.</p><div class="card-foot"><div class="card-price"><div class="lbl">from</div><div class="num">$3</div></div><div class="card-eta">⏱ 4 min</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section why" id="why">
+  <div class="container why-grid">
+    <div>
+      <span class="eyebrow">Why Swiftly</span>
+      <h2>Built on trust,<br>designed for comfort.</h2>
+      <p class="muted mt-2">Every detail — from how drivers are vetted to how fares are calculated — is engineered so every ride feels right.</p>
+      <ul class="check-list">
+        <li>End-to-end encrypted chats</li>
+        <li>SOS button on every ride</li>
+        <li>Family ride sharing</li>
+        <li>Loyalty rewards & referrals</li>
+      </ul>
+    </div>
+    <div class="cards-grid">
+      <div class="card"><div class="card-ico">🛡️</div><h3>Verified drivers</h3><p>Strict background and document checks.</p></div>
+      <div class="card"><div class="card-ico">💳</div><h3>Transparent fares</h3><p>Know the exact price before you book.</p></div>
+      <div class="card"><div class="card-ico">⚡</div><h3>Instant matching</h3><p>Matched with the nearest driver in 30 seconds.</p></div>
+      <div class="card"><div class="card-ico">❤️</div><h3>24/7 support</h3><p>Real humans, any time you need them.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Three taps to ride</span>
+      <h2>Simple, every single time.</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step"><div class="step-num">01</div><h3>Tell us where</h3><p class="muted">Pick pickup and drop-off, choose a ride type.</p></div>
+      <div class="step"><div class="step-num">02</div><h3>Confirm fare</h3><p class="muted">See upfront price and ETA, then tap to book.</p></div>
+      <div class="step"><div class="step-num">03</div><h3>Ride in comfort</h3><p class="muted">Meet your driver, enjoy the ride, rate it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section why">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Loved by riders</span>
+      <h2>4.9 average rating</h2>
+    </div>
+    <div class="test-grid">
+      <div class="test"><div class="stars">★★★★★</div><blockquote>"Swiftly completely replaced my old ride app. Cleaner cars, friendlier drivers, fairer prices."</blockquote><div class="test-who"><div class="avatar">A</div><div><div style="font-weight:700;font-size:14px">Aisha K.</div><div class="muted" style="font-size:12px">Daily commuter</div></div></div></div>
+      <div class="test"><div class="stars">★★★★★</div><blockquote>"Booked at 4 AM in 12 seconds. The driver was waiting before I finished my coffee."</blockquote><div class="test-who"><div class="avatar">D</div><div><div style="font-weight:700;font-size:14px">Daniel R.</div><div class="muted" style="font-size:12px">Frequent traveler</div></div></div></div>
+      <div class="test"><div class="stars">★★★★★</div><blockquote>"I use parcel delivery daily. Most reliable courier I've ever used."</blockquote><div class="test-who"><div class="avatar">M</div><div><div style="font-weight:700;font-size:14px">Maya P.</div><div class="muted" style="font-size:12px">Small business owner</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-banner">
+      <div class="cta-grid">
+        <div>
+          <span class="eyebrow" style="border-color:rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.7)">Drive with Swiftly</span>
+          <h2 style="margin:16px 0">Turn your time into<br><span class="gradient-text">real income.</span></h2>
+          <p style="opacity:.7;font-size:16px">Drive when you want. Keep more of what you earn. Join 120,000+ drivers on the road with Swiftly.</p>
+          <div class="row mt-4">
+            <a href="pages/register.html?role=driver" class="btn btn-primary">Start earning</a>
+            <a href="#" class="btn btn-ghost" style="border-color:rgba(255,255,255,.3);color:#fff">Learn more</a>
+          </div>
+        </div>
+        <div class="cta-stats">
+          <div class="cta-stat"><div class="num">$28/hr</div><div class="lbl">Avg earnings</div></div>
+          <div class="cta-stat"><div class="num">0%</div><div class="lbl">Sign-up fee</div></div>
+          <div class="cta-stat"><div class="num">24/7</div><div class="lbl">Driver support</div></div>
+          <div class="cta-stat"><div class="num">Weekly</div><div class="lbl">Cash out</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="/" class="brand"><span class="brand-mark">↗</span> Swiftly</a>
+      <p class="muted mt-2" style="max-width:340px">Your city, moved smarter. Premium rides on demand in 24+ cities.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col"><h4>Ride</h4><a href="pages/booking.html">Book</a><a href="#">Schedule</a><a href="#">Intercity</a><a href="#">Parcel</a></div>
+      <div class="footer-col"><h4>Drive</h4><a href="pages/register.html?role=driver">Become a driver</a><a href="#">Requirements</a><a href="#">Driver app</a><a href="#">Support</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="#">About</a><a href="#">Careers</a><a href="#">Press</a><a href="#">News</a></div>
+      <div class="footer-col"><h4>Help</h4><a href="#">Contact</a><a href="#">Safety</a><a href="#">Terms</a><a href="#">Privacy</a></div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 Swiftly Mobility, Inc.</span>
+    <span>Made with ♥ for cities everywhere.</span>
+  </div>
+</footer>
+
+<script src="js/api.js"></script>
+<script>
+  // Ride card hover toggle
+  document.querySelectorAll('.ride-opt').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.ride-opt').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

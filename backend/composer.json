@@ -1,0 +1,11 @@
+{
+    "name": "swiftly/backend",
+    "description": "Swiftly cab booking API",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "ext-mongodb": "*",
+        "mongodb/mongodb": "^1.17",
+        "firebase/php-jwt": "^6.10"
+    }
+}

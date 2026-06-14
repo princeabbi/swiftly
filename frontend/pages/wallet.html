@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Wallet — Swiftly</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="../index.html" class="brand"><span class="brand-mark">↗</span> Swiftly</a>
+    <nav class="side-nav">
+      <a href="dashboard.html">🏠 Home</a>
+      <a href="booking.html">🚗 Book a ride</a>
+      <a href="rides.html">📋 Ride history</a>
+      <a href="wallet.html" class="active">💳 Wallet</a>
+      <a href="#" onclick="Auth.clear();location.href='../index.html'">↩ Sign out</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="page-head"><h1>Wallet</h1></div>
+    <div class="cta-banner" style="padding:36px;margin-bottom:32px">
+      <div class="cta-grid">
+        <div>
+          <div style="font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.6)">Available balance</div>
+          <h2 class="gradient-text" style="font-size:54px;margin-top:8px" id="balance">$0.00</h2>
+        </div>
+        <form id="topupForm" style="display:flex;gap:10px;align-items:end">
+          <div class="form-group" style="margin:0;flex:1">
+            <label style="color:rgba(255,255,255,.7)">Add money</label>
+            <input class="input" name="amount" type="number" min="1" step="1" placeholder="50" required>
+          </div>
+          <button class="btn btn-primary">Top up</button>
+        </form>
+      </div>
+    </div>
+    <h2 style="font-size:20px;margin-bottom:16px">Transactions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody id="txBody"><tr><td colspan="4" class="center muted" style="padding:32px">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script src="../js/api.js"></script>
+<script>
+Auth.guard(['user','driver']);
+async function refresh() {
+  const w = await api('/wallet'); document.getElementById('balance').textContent = fmt.money(w.wallet.balance);
+  const t = await api('/wallet/transactions');
+  const body = document.getElementById('txBody');
+  body.innerHTML = t.transactions.length ? t.transactions.map(x => `
+    <tr><td>${fmt.date(x.createdAt)}</td>
+    <td><span class="badge badge-muted">${x.type}</span></td>
+    <td style="color:${x.amount>=0?'var(--success)':'var(--danger)'};font-weight:700">${x.amount>=0?'+':''}${fmt.money(x.amount)}</td>
+    <td><span class="badge badge-success">${x.status}</span></td></tr>`).join('')
+    : '<tr><td colspan="4" class="center muted" style="padding:32px">No transactions yet.</td></tr>';
+}
+refresh();
+document.getElementById('topupForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const amount = +new FormData(e.target).get('amount');
+  try { await api('/wallet/topup', { method: 'POST', body: { amount, method: 'card' } });
+    toast(`Added ${fmt.money(amount)}`, 'success'); e.target.reset(); refresh(); }
+  catch (err) { toast(err.message, 'error'); }
+});
+</script>
+</body>
+</html>
